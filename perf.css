@@ -59,3 +59,14 @@ html.loading .loader:not(.go):not(.leaving), html.loading .loader:not(.go):not(.
 
 /* About: let the Lauterbrunnen photo show through (lighter veil, all themes) */
 #intro { background-image: linear-gradient(180deg, color-mix(in srgb, var(--veil-1) 48%, transparent), color-mix(in srgb, var(--veil-1) 58%, transparent) 40%, color-mix(in srgb, var(--veil-2) 78%, transparent)), var(--bg) !important; }
+
+/* Certificates: 5 cards = 3 on top, 2 centred below; 2 per row on narrower screens (≤980px keeps the original 1-column / swipe layout) */
+@media (min-width: 1101px) {
+  .certs { grid-template-columns: repeat(6, 1fr); }
+  .certs > .cert { grid-column: span 2; }
+  .certs > .cert:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (min-width: 981px) and (max-width: 1100px) {
+  .certs { grid-template-columns: repeat(2, 1fr); }
+  .certs > .cert:nth-child(5) { grid-column: 1 / -1; width: calc(50% - 14px); justify-self: center; }
+}
