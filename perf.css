@@ -80,3 +80,6 @@ html.loading .loader:not(.go):not(.leaving), html.loading .loader:not(.go):not(.
   .abx-txt b, .abx-txt small { overflow: hidden; text-overflow: ellipsis; }
   .abx-cta { margin-left: auto; }
 }
+
+/* Tools: white-icon tiles get a brand-coloured highlight ring instead of an invisible white one */
+.ks-tile::after { box-shadow: 0 0 0 2px var(--ring, var(--c)), 0 18px 30px -14px var(--ring, var(--c)); }
