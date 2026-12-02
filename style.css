@@ -3011,3 +3011,4 @@ html { overflow-x: clip; }
   .hero-inner > * { min-width: 0; max-width: 100%; }
 }
 html, body { max-width: 100%; overflow-x: clip; }
+.kt-ico i { font-size: 17px; line-height: 1; }
