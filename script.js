@@ -24,7 +24,7 @@
     if (!loader || !root.classList.contains("loading")) return;
     var cvs = $("globe"), km = $("flKm"), pc = $("flPct"), status = $("flStatus");
     var labM = $("labM"), labZ = $("labZ");
-    var t0 = typeof window.__t0 === "number" ? window.__t0 : performance.now(), raf = 0, timers = [];
+    var t0 = 0, begun = false, raf = 0, timers = [];
     var D2R = Math.PI / 180, DIST = 10453;
     var dark = root.getAttribute("data-theme") === "dark";
     var ease = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
@@ -33,12 +33,20 @@
     var FLY0 = 1.2, FLY = 3.0, ZOOM0 = 4.9, ZOOM = .7;
     function flightAt(s) { return ease(clamp((s - FLY0) / FLY)); }
     function counters(tf) { km.textContent = Math.round(DIST * tf).toLocaleString("en-US"); pc.textContent = Math.round(tf * 100) + "%"; }
-    [[0, "Boarding in Manila"], [1200, "Taking off from Manila"], [1900, "Cruising over Asia"], [2900, "Crossing into Europe"], [3700, "Descending into Zürich"], [4300, "Welcome to Switzerland!"]].forEach(function (m) {
-      var at = Math.max(0, m[0] / 1.2 - (performance.now() - t0));
-      timers.push(setTimeout(function () { status.textContent = m[1]; status.classList.remove("swap"); void status.offsetWidth; status.classList.add("swap"); }, at));
-    });
+    // the clock (and the CSS timeline, paused until .go) starts only once the globe is ready to draw,
+    // so a slow download never makes the flight jump ahead or get cut off half-way
+    function begin() {
+      if (begun || !root.classList.contains("loading")) return;
+      begun = true; t0 = performance.now(); loader.classList.add("go");
+      [[1200, "Taking off from Manila"], [1900, "Cruising over Asia"], [2900, "Crossing into Europe"], [3700, "Descending into Zürich"], [4300, "Welcome to Switzerland!"]].forEach(function (m) {
+        timers.push(setTimeout(function () { status.textContent = m[1]; status.classList.remove("swap"); void status.offsetWidth; status.classList.add("swap"); }, m[0] / 1.2));
+      });
+      timers.push(setTimeout(function () { if (window.__endIntro) window.__endIntro(); else root.classList.remove("loading"); }, 6000));
+    }
+    timers.push(setTimeout(begin, 3000));
     function stop() { cancelAnimationFrame(raf); timers.forEach(clearTimeout); }
     $("ldSkip").addEventListener("click", function () {
+      begun = true;
       stop(); loader.classList.add("leaving");
       setTimeout(function () { if (window.__endIntro) window.__endIntro(); else root.classList.remove("loading"); }, 600);
     });
@@ -48,13 +56,13 @@
     function start3D() {
       var T = window.THREE;
       var renderer = new T.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
       renderer.outputEncoding = T.sRGBEncoding;
       var scene = new T.Scene(), camera = new T.PerspectiveCamera(35, 1, .01, 100);
       var globe = new T.Group(); globe.rotation.order = "XYZ"; scene.add(globe);
       function ll2v(lon, lat, r) { var phi = (90 - lat) * D2R, th = (lon + 180) * D2R; return new T.Vector3(-r * Math.sin(phi) * Math.cos(th), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(th)); }
       // Earth
-      var tex = new T.TextureLoader().load(dark ? "assets/earth-night-4k.jpg" : "assets/earth-4k.jpg", function () { mat.color.set(0xffffff); mat.needsUpdate = true; });
+      var tex = new T.TextureLoader().load(dark ? "assets/earth-night-2k.jpg" : "assets/earth-2k.jpg", function () { mat.color.set(0xffffff); mat.needsUpdate = true; if (renderer.initTexture) renderer.initTexture(tex); requestAnimationFrame(function () { requestAnimationFrame(begin); }); }, undefined, begin);
       tex.encoding = T.sRGBEncoding; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       var mat = new T.MeshPhongMaterial({ map: tex, color: dark ? 0x1a2c4a : 0x5d8fc6, shininess: dark ? 4 : 28, specular: new T.Color(dark ? 0x111111 : 0x0c1218) });
       globe.add(new T.Mesh(new T.SphereGeometry(1, 128, 128), mat));
@@ -125,7 +133,7 @@
       function facing(v) { tmp2.copy(v).applyMatrix4(globe.matrixWorld); camDir.copy(camera.position).sub(tmp2); return tmp2.normalize().dot(camDir.normalize()) > .08; }
       function frame(now) {
         if (!root.classList.contains("loading")) { renderer.dispose(); return; }
-        var s = (now - t0) / 1000 * 1.2, tf = flightAt(s);
+        var s = begun ? (now - t0) / 1000 * 1.2 : 0, tf = flightAt(s);
         // where the camera looks
         var look;
         if (s < FLY0) look = startDir.clone().applyQuaternion(qI.clone().slerp(qSpin, ease(clamp(s / FLY0))));
@@ -187,7 +195,7 @@
       size(); addEventListener("resize", size);
       function frame(now) {
         if (!root.classList.contains("loading")) return;
-        var s = (now - t0) / 1000 * 1.2, tf = flightAt(s);
+        var s = begun ? (now - t0) / 1000 * 1.2 : 0, tf = flightAt(s);
         var cam = s < FLY0 ? slerp(startCam, vM, ease(clamp(s / FLY0))) : slerp(vM, vZ, tf);
         var ll = toLL(cam), lon0 = ll[0], lat0 = ll[1] - 6;
         var R = Math.min(cvs.width, cvs.height) * .3 * (.7 + .3 * (1 - Math.pow(1 - clamp(s / .9), 3))) * (1 + 6 * Math.pow(clamp((s - ZOOM0) / ZOOM), 2.2));
@@ -212,7 +220,7 @@
 
     var ok3D = false;
     try { if (window.THREE && window.WebGLRenderingContext) { start3D(); ok3D = true; } } catch (e) { ok3D = false; }
-    if (!ok3D) { try { start2D(); } catch (e) {} }
+    if (!ok3D) { try { start2D(); } catch (e) {} begin(); }
   })();
 
   // 0b. Themes: Alpine (light) · Meadow · Night (dark), chosen from a small picker

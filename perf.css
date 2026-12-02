@@ -52,3 +52,7 @@
 .anim-off, .anim-off *, .anim-off *::before, .anim-off *::after { animation-play-state: paused !important; }
 /* while the window is being resized: no transitions or looping animations */
 html.rs *, html.rs *::before, html.rs *::after { transition: none !important; animation-play-state: paused !important; }
+
+/* intro: hold the whole loader timeline until the globe is ready (script adds .go) */
+html.loading .loader:not(.go):not(.leaving), html.loading .loader:not(.go):not(.leaving) * { animation-play-state: paused !important; }
+.loader .gl-canvas { will-change: transform; }
