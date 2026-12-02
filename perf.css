@@ -56,3 +56,6 @@ html.rs *, html.rs *::before, html.rs *::after { transition: none !important; an
 /* intro: hold the whole loader timeline until the globe is ready (script adds .go) */
 html.loading .loader:not(.go):not(.leaving), html.loading .loader:not(.go):not(.leaving) * { animation-play-state: paused !important; }
 .loader .gl-canvas { will-change: transform; }
+
+/* About: let the Lauterbrunnen photo show through (lighter veil, all themes) */
+#intro { background-image: linear-gradient(180deg, color-mix(in srgb, var(--veil-1) 48%, transparent), color-mix(in srgb, var(--veil-1) 58%, transparent) 40%, color-mix(in srgb, var(--veil-2) 78%, transparent)), var(--bg) !important; }
