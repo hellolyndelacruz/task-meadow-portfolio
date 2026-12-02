@@ -70,3 +70,13 @@ html.loading .loader:not(.go):not(.leaving), html.loading .loader:not(.go):not(.
   .certs { grid-template-columns: repeat(2, 1fr); }
   .certs > .cert:nth-child(5) { grid-column: 1 / -1; width: calc(50% - 14px); justify-self: center; }
 }
+
+/* About card footer: path gets its own full row (no overlapping labels), buttons sit below on the right */
+@media (min-width: 681px) {
+  .abx-foot { flex-wrap: wrap; }
+  .abx-path { flex: 1 1 100%; justify-content: space-between; gap: 18px; }
+  .abx-path li { flex: 0 1 auto; min-width: 0; }
+  .abx-txt { min-width: 0; padding-right: 8px; }
+  .abx-txt b, .abx-txt small { overflow: hidden; text-overflow: ellipsis; }
+  .abx-cta { margin-left: auto; }
+}
